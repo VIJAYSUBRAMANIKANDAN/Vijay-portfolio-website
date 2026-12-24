@@ -1,4 +1,3 @@
-import React from 'react';
 import { personalInfo, socialLinks, footerContent } from '../data/portfolioData';
 
 const Footer = () => {
@@ -18,10 +17,6 @@ const Footer = () => {
           <a href="#projects" className="underline hover:text-white transition-colors mt-1 underline-offset-4 decoration-1">View Work</a>
         </div>
         
-        <div className="flex flex-col gap-1 md:items-end">
-          <p>Available for opportunities</p>
-          <p>{new Date().getFullYear()}</p>
-        </div>
       </div>
 
       {/* Middle Huge Text */}

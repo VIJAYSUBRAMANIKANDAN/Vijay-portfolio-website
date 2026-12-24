@@ -1,4 +1,3 @@
-import React from 'react';
 import { highlightsSection, socialLinks } from '../data/portfolioData';
 
 const HighlightCard = ({ category, index }) => (

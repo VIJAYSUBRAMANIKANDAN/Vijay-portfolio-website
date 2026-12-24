@@ -1,4 +1,3 @@
-import React from 'react';
 import stackImage from '../assets/about/vijay-avatar.png';
 import { aboutContent } from '../data/portfolioData';
 
