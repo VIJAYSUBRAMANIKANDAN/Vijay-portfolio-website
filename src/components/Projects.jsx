@@ -1,4 +1,5 @@
-import React from 'react';
+import { useState } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
 import { projects, socialLinks } from '../data/portfolioData';
 
 const GitHubIcon = () => (
@@ -13,149 +14,211 @@ const ExternalLinkIcon = () => (
   </svg>
 );
 
-const ProjectCard = ({ project, aosDelay }) => (
-  <div 
-    data-aos="fade-up"
-    data-aos-delay={aosDelay}
-    className={`relative rounded-2xl p-[1px] group transition-all duration-500 ${
-      project.isFlagship 
-        ? 'bg-gradient-to-br from-red-500/50 via-white/10 to-red-500/30 hover:from-red-500 hover:via-red-400/30 hover:to-red-500/60' 
-        : 'bg-white/10 hover:bg-white/20'
-    }`}
-  >
-    <div className={`rounded-2xl p-6 md:p-8 h-full backdrop-blur-md transition-all duration-500 ${
-      project.isFlagship 
-        ? 'bg-[#0f0f0f]/95 group-hover:bg-[#0f0f0f]/90' 
-        : 'bg-[#111111]/90 group-hover:bg-[#111111]/80'
-    }`}>
-      {/* Badge */}
-      {project.badge && (
-        <span className="inline-block text-xs font-bold tracking-widest uppercase text-red-400 bg-red-500/10 px-3 py-1 rounded-full border border-red-500/20 mb-4">
-          {project.badge}
-        </span>
-      )}
-
-      {/* Number + Title */}
-      <div className="flex items-baseline gap-4 mb-4">
-        <span className="text-5xl font-black text-white/10 font-serif italic">{project.number}</span>
-        <h3 className="text-2xl md:text-3xl font-black text-white tracking-tight">{project.title}</h3>
-      </div>
-
-      {/* Description */}
-      <p className="text-white/60 text-sm md:text-base leading-relaxed mb-6 max-w-2xl font-medium">
-        {project.description}
-      </p>
-
-      {/* Tech Tags */}
-      <div className="flex flex-wrap gap-2 mb-8">
-        {project.techTags.map((tag) => (
-          <span 
-            key={tag}
-            className="px-3 py-1 text-xs font-bold text-white/70 bg-white/5 rounded-full border border-white/10 hover:bg-red-500/20 hover:border-red-500/30 hover:text-red-300 transition-all duration-300 cursor-default"
-          >
-            {tag}
-          </span>
-        ))}
-      </div>
-
-      {/* Action Buttons */}
-      <div className="flex flex-wrap gap-3">
-        {/* GitHub */}
-        {project.links.github && (
-          <a 
-            href={project.links.github}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="flex items-center gap-2 px-4 py-2 rounded-full bg-white/10 border border-white/20 text-white text-sm font-semibold hover:bg-white hover:text-black transition-all duration-300 group/btn"
-          >
-            <GitHubIcon />
-            GitHub
-          </a>
-        )}
-
-        {/* Live Demo (single) */}
-        {project.links.demo !== undefined && (
-          <a 
-            href={project.links.demo || '#'}
-            target={project.links.demo ? "_blank" : undefined}
-            rel={project.links.demo ? "noopener noreferrer" : undefined}
-            className={`flex items-center gap-2 px-4 py-2 rounded-full text-sm font-semibold transition-all duration-300 ${
-              project.links.demo 
-                ? 'bg-[#ff2a2a] text-white hover:bg-red-600 hover:shadow-[0_0_20px_rgba(255,42,42,0.4)]' 
-                : 'bg-white/5 text-white/40 border border-white/10 cursor-not-allowed'
-            }`}
-          >
-            <ExternalLinkIcon />
-            {project.links.demo ? 'Live Demo' : 'Demo Coming Soon'}
-          </a>
-        )}
-
-        {/* Frontend Demo (Karigar) */}
-        {project.links.frontendDemo && (
-          <a 
-            href={project.links.frontendDemo}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="flex items-center gap-2 px-4 py-2 rounded-full bg-[#ff2a2a] text-white text-sm font-semibold hover:bg-red-600 hover:shadow-[0_0_20px_rgba(255,42,42,0.4)] transition-all duration-300"
-          >
-            <ExternalLinkIcon />
-            Frontend Demo
-          </a>
-        )}
-
-        {/* Backend API (Karigar) */}
-        {project.links.backendApi && (
-          <a 
-            href={project.links.backendApi}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="flex items-center gap-2 px-4 py-2 rounded-full bg-white/10 border border-white/20 text-white text-sm font-semibold hover:bg-white/20 transition-all duration-300"
-          >
-            <ExternalLinkIcon />
-            Backend API
-          </a>
-        )}
-      </div>
-    </div>
-  </div>
-);
+const slideVariants = {
+  enter: (direction) => ({
+    x: direction > 0 ? 120 : -120,
+    opacity: 0,
+    scale: 0.96,
+  }),
+  center: {
+    x: 0,
+    opacity: 1,
+    scale: 1,
+  },
+  exit: (direction) => ({
+    x: direction > 0 ? -120 : 120,
+    opacity: 0,
+    scale: 0.96,
+  }),
+};
 
 const Projects = () => {
+  const [[activeIndex, direction], setSlide] = useState([0, 0]);
+  const current = projects[activeIndex];
+
+  const paginate = (newDirection) => {
+    const next = (activeIndex + newDirection + projects.length) % projects.length;
+    setSlide([next, newDirection]);
+  };
+
+  const goTo = (index) => {
+    if (index === activeIndex) return;
+    setSlide([index, index > activeIndex ? 1 : -1]);
+  };
+
   return (
-    <section id="projects" className="bg-[#0a0a0a] pt-24 pb-32 px-6 md:px-12 w-full relative overflow-hidden font-sans bg-[linear-gradient(to_right,#8080800a_1px,transparent_1px),linear-gradient(to_bottom,#8080800a_1px,transparent_1px)] bg-[size:80px_80px]">
+    <section
+      id="projects"
+      className="bg-[#0a0a0a] pt-24 pb-32 px-6 md:px-12 w-full relative overflow-hidden font-sans bg-[linear-gradient(to_right,#8080800a_1px,transparent_1px),linear-gradient(to_bottom,#8080800a_1px,transparent_1px)] bg-[size:80px_80px]"
+    >
       <div className="max-w-6xl mx-auto">
-        
-        {/* Header */}
-        <div data-aos="fade-up" className="mb-16 md:mb-20">
-          <div className="inline-block border border-white/20 rounded-full px-5 py-1.5 text-sm text-white/60 font-bold mb-8 shadow-sm bg-white/5 backdrop-blur-sm">
-            Featured Projects
+        {/* Header + Controls */}
+        <div
+          data-aos="fade-up"
+          className="flex flex-col md:flex-row md:items-end justify-between gap-8 mb-14"
+        >
+          <div>
+            <div className="inline-block border border-white/20 rounded-full px-5 py-1.5 text-xs font-mono tracking-[0.16em] uppercase text-white/75 font-semibold mb-6 shadow-sm bg-white/5 backdrop-blur-sm">
+              Featured Projects · {String(activeIndex + 1).padStart(2, '0')} / {String(projects.length).padStart(2, '0')}
+            </div>
+            <h2 className="text-4xl md:text-5xl lg:text-6xl font-display font-extrabold text-white leading-[1.08] mb-5 tracking-wide">
+              Work that speaks <br className="hidden md:block" />for itself
+            </h2>
+            <p className="text-white/65 text-base md:text-lg max-w-lg leading-relaxed tracking-wide">
+              Swipe through my featured AI, computer vision, and backend engineering projects.
+            </p>
           </div>
-          <h2 className="text-4xl md:text-5xl lg:text-6xl font-black text-white leading-[1.1] mb-6 tracking-tight">
-            Work that speaks <br className="hidden md:block" />for itself
-          </h2>
-          <p className="text-white/50 text-base md:text-lg max-w-lg font-medium leading-relaxed">
-            A selection of projects that showcase my expertise in full-stack development and modern architecture.
-          </p>
+
+          {/* Prev / Next Buttons */}
+          <div className="flex items-center gap-3">
+            <button
+              type="button"
+              onClick={() => paginate(-1)}
+              aria-label="Previous project"
+              className="w-12 h-12 rounded-full border border-white/20 bg-white/5 text-white flex items-center justify-center hover:bg-[#ff2a2a] hover:border-[#ff2a2a] hover:scale-105 transition-all duration-300 cursor-pointer"
+            >
+              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M15 19l-7-7 7-7" />
+              </svg>
+            </button>
+            <button
+              type="button"
+              onClick={() => paginate(1)}
+              aria-label="Next project"
+              className="w-12 h-12 rounded-full border border-white/20 bg-white/5 text-white flex items-center justify-center hover:bg-[#ff2a2a] hover:border-[#ff2a2a] hover:scale-105 transition-all duration-300 cursor-pointer"
+            >
+              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M9 5l7 7-7 7" />
+              </svg>
+            </button>
+          </div>
         </div>
 
-        {/* Project Cards */}
-        <div className="flex flex-col gap-6 md:gap-8">
-          {projects.map((project, index) => (
-            <ProjectCard 
-              key={project.id} 
-              project={project} 
-              aosDelay={String((index + 1) * 100)}
-            />
-          ))}
+        {/* Project Carousel Stage */}
+        <div className="relative overflow-hidden rounded-3xl">
+          <AnimatePresence mode="wait" custom={direction}>
+            <motion.div
+              key={current.id}
+              custom={direction}
+              variants={slideVariants}
+              initial="enter"
+              animate="center"
+              exit="exit"
+              transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
+              drag="x"
+              dragConstraints={{ left: 0, right: 0 }}
+              dragElastic={0.18}
+              onDragEnd={(_, info) => {
+                if (info.offset.x < -80) paginate(1);
+                else if (info.offset.x > 80) paginate(-1);
+              }}
+              className={`relative rounded-3xl p-[1.5px] ${
+                current.isFlagship
+                  ? 'bg-gradient-to-br from-[#ff2a2a] via-white/20 to-[#ff2a2a]/40'
+                  : 'bg-gradient-to-br from-white/25 via-white/10 to-transparent'
+              }`}
+            >
+              <div className="rounded-[calc(1.5rem-1.5px)] p-7 sm:p-10 md:p-12 bg-[#111111] min-h-[340px] flex flex-col justify-between">
+                <div>
+                  <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
+                    {current.badge ? (
+                      <span className="inline-block text-xs font-mono font-bold tracking-[0.14em] uppercase text-[#FFE600] bg-[#FFE600]/10 px-3.5 py-1.5 rounded-full border border-[#FFE600]/30">
+                        {current.badge}
+                      </span>
+                    ) : (
+                      <span />
+                    )}
+                    <span className="text-5xl md:text-6xl font-display font-extrabold text-white/15">
+                      {current.number}
+                    </span>
+                  </div>
+
+                  <h3 className="text-2xl sm:text-3xl md:text-4xl font-heading font-bold text-white tracking-normal leading-tight mb-5">
+                    {current.title}
+                  </h3>
+
+                  <p className="text-white/80 text-sm sm:text-base md:text-[1.05rem] leading-relaxed tracking-wide mb-8 max-w-3xl">
+                    {current.description}
+                  </p>
+                </div>
+
+                <div className="flex flex-col gap-7">
+                  {/* Tech Tags */}
+                  <div className="flex flex-wrap gap-2.5">
+                    {current.techTags.map((tag) => (
+                      <span
+                        key={tag}
+                        className="px-3.5 py-1.5 text-xs font-mono font-semibold text-white/85 bg-white/[0.06] rounded-full border border-white/15 hover:bg-[#ff2a2a]/20 hover:border-[#ff2a2a]/50 transition-all duration-300"
+                      >
+                        {tag}
+                      </span>
+                    ))}
+                  </div>
+
+                  {/* Action Buttons */}
+                  <div className="flex flex-wrap items-center gap-3">
+                    {current.links.demo ? (
+                      <a
+                        href={current.links.demo}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#ff2a2a] text-white text-sm font-bold hover:bg-red-600 hover:shadow-[0_0_20px_rgba(255,42,42,0.4)] transition-all duration-300"
+                      >
+                        <ExternalLinkIcon />
+                        Live Website
+                      </a>
+                    ) : current.status ? (
+                      <span className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/5 border border-white/15 text-white/70 text-xs font-mono font-semibold uppercase tracking-wider">
+                        <span className="w-2 h-2 rounded-full bg-[#FFE600]" />
+                        {current.status}
+                      </span>
+                    ) : null}
+                    {current.links.github && (
+                      <a
+                        href={current.links.github}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="flex items-center gap-2 px-5 py-2.5 rounded-full bg-white text-black text-sm font-bold hover:bg-[#FFE600] transition-all duration-300"
+                      >
+                        <GitHubIcon />
+                        View on GitHub
+                      </a>
+                    )}
+                  </div>
+                </div>
+              </div>
+            </motion.div>
+          </AnimatePresence>
+        </div>
+
+        {/* Carousel Selector Pills / Dots */}
+        <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+          {projects.map((project, idx) => {
+            const isActive = idx === activeIndex;
+            return (
+              <button
+                key={project.id}
+                type="button"
+                onClick={() => goTo(idx)}
+                className={`px-4 py-2 rounded-full text-xs font-mono font-bold tracking-wider uppercase transition-all duration-300 cursor-pointer border ${
+                  isActive
+                    ? 'bg-[#ff2a2a] text-white border-[#ff2a2a] shadow-[0_0_20px_rgba(255,42,42,0.4)]'
+                    : 'bg-white/5 text-white/60 border-white/15 hover:text-white hover:border-white/40'
+                }`}
+              >
+                {project.number} · {project.title.split('–')[0].split(' ')[0]}
+              </button>
+            );
+          })}
         </div>
 
         {/* GitHub CTA */}
-        <div data-aos="fade-up" data-aos-delay="500" className="mt-16 flex justify-center">
+        <div data-aos="fade-up" data-aos-delay="200" className="mt-14 flex justify-center">
           <a
             href={socialLinks.github}
             target="_blank"
             rel="noopener noreferrer"
-            className="flex items-center gap-3 px-8 py-4 rounded-full border border-white/20 text-white font-bold text-lg hover:bg-white hover:text-black hover:shadow-[0_0_30px_rgba(255,255,255,0.15)] transition-all duration-500 group"
+            className="flex items-center gap-3 px-8 py-4 rounded-full border border-white/25 text-white font-bold text-base md:text-lg hover:bg-white hover:text-black hover:shadow-[0_0_30px_rgba(255,255,255,0.18)] transition-all duration-500 group"
           >
             <GitHubIcon />
             Explore All My Repositories

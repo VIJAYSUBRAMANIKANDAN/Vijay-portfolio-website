@@ -20,7 +20,7 @@ const Navbar = () => {
 
   const navLinks = ['Home', 'About', 'Skills', 'Projects', 'Contact'];
 
-  const hireMeMailto = `mailto:mdyusufcse096@iesuniversity.ac.in?subject=Hiring Inquiry – Portfolio&body=Hello Md Yusuf,%0D%0A%0D%0AI came across your portfolio and would like to discuss an opportunity with you.%0D%0A%0D%0ALooking forward to hearing from you.%0D%0ABest Regards,`;
+  const hireMeMailto = `mailto:${personalInfo.emails.primary}?subject=Hiring%20Inquiry%20%E2%80%93%20Portfolio&body=Hello%20${encodeURIComponent(personalInfo.name)}%2C%0D%0A%0D%0AI%20came%20across%20your%20portfolio%20and%20would%20like%20to%20discuss%20an%20opportunity%20with%20you.%0D%0A%0D%0ALooking%20forward%20to%20hearing%20from%20you.%0D%0ABest%20Regards%2C`;
 
   return (
     <nav 
@@ -28,16 +28,16 @@ const Navbar = () => {
         isOpen 
           ? 'bg-[#ff2a2a] py-4'
           : isScrolled 
-            ? 'bg-transparent py-4' 
-            : 'bg-transparent py-6'
+            ? 'bg-black/65 backdrop-blur-md border-b border-white/10 py-3.5' 
+            : 'bg-gradient-to-b from-black/50 to-transparent py-5'
       }`}
     >
-      <div className="max-w-7xl mx-auto px-6 md:px-12 flex justify-between items-center">
+      <div className="max-w-7xl mx-auto px-5 md:px-10 flex justify-between items-center gap-4">
         
         {/* Left Side: Logo/Name */}
-        <div className="flex items-center">
-          <a href="#" className="text-white text-2xl font-black tracking-tight whitespace-nowrap">
-            {personalInfo.brandName}<span className="text-red-500">.</span>
+        <div className="flex items-center min-w-0">
+          <a href="#home" className="text-white text-sm sm:text-base lg:text-lg font-display font-bold tracking-wide truncate">
+            {personalInfo.brandName}
           </a>
         </div>
 

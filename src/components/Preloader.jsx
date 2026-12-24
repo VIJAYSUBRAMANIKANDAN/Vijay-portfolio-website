@@ -29,21 +29,21 @@ const Preloader = () => {
           <motion.div 
             exit={{ opacity: 0, scale: 0.95, y: -20 }}
             transition={{ duration: 0.4, ease: "easeOut" }}
-            className="relative text-5xl md:text-7xl font-black tracking-tighter"
+            className="relative px-6 text-center text-2xl sm:text-4xl md:text-5xl lg:text-6xl font-display font-extrabold tracking-wide leading-tight"
           >
             {/* Background text (empty state) */}
-            <div className="text-red-900/30">
-              {personalInfo.brandName}<span className="text-red-900/30">.</span>
+            <div className="text-red-950/35">
+              {personalInfo.brandName}
             </div>
 
             {/* Foreground text (water fill state) */}
             <motion.div 
-              className="absolute top-0 left-0 text-white overflow-hidden whitespace-nowrap"
+              className="absolute inset-0 px-6 text-white overflow-hidden"
               initial={{ clipPath: 'inset(100% 0 0 0)' }}
               animate={{ clipPath: 'inset(0% 0 0 0)' }}
               transition={{ duration: 1.6, ease: "easeInOut", delay: 0.2 }}
             >
-              {personalInfo.brandName}<span className="text-black">.</span>
+              {personalInfo.brandName}
             </motion.div>
           </motion.div>
 
